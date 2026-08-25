@@ -8,6 +8,9 @@ import { defineConfig } from "vite";
 // VITE_API_PROXY_TARGET when running Vite inside compose.
 const API_TARGET = process.env.VITE_API_PROXY_TARGET ?? "http://localhost:8000";
 
+// Kept a plain object, not a ({ mode }) => ({...}) factory: vitest.config.ts does
+// mergeConfig(viteConfig, ...) and that needs an object. The snapshot build passes its
+// GitHub Pages prefix with `--base=/Overwatch/` on the CLI instead.
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {

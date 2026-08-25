@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:snapshot": "tsc --noEmit && vite build --mode snapshot --base=/Overwatch/",
     "preview": "vite preview",
+    "preview:snapshot": "vite preview --mode snapshot --base=/Overwatch/",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

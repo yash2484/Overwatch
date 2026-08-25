@@ -1,5 +1,6 @@
 import type * as maplibregl from "maplibre-gl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { IS_SNAPSHOT } from "./api/client";
 import { useAois, useBrief, useDetections, useScenes } from "./api/hooks";
 import type { DetectionFeature } from "./api/types";
 import { BriefPanel } from "./components/BriefPanel";
@@ -128,6 +129,18 @@ function Console() {
         style={{ background: "var(--color-panel)", borderColor: "var(--color-line)" }}
       >
         <span className="text-sm font-semibold tracking-tight">Overwatch</span>
+        {IS_SNAPSHOT && (
+          <a
+            href="https://github.com/yash2484/Overwatch"
+            target="_blank"
+            rel="noreferrer"
+            className="rounded border px-1.5 py-0.5 text-[10px] uppercase tracking-wide transition-colors hover:opacity-80"
+            style={{ borderColor: "var(--color-line)", color: "var(--color-ink-faint)" }}
+            title="A frozen export of one scene pair per area. The detector, database and brief generator are not running behind this page — see the repository to run the live pipeline."
+          >
+            Static snapshot
+          </a>
+        )}
         <div className="flex gap-1">
           {aois?.map((a) => {
             const active = a.slug === slug;
