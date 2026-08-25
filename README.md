@@ -2,7 +2,9 @@
 
 Satellite change detection with an evidence trail. Give it a place and two dates, and it tells you what changed. Every figure in the written summary traces back to a specific polygon in the database.
 
-![The Overwatch console showing the May 2024 Porto Alegre floods: a swipe comparison of before and after Sentinel-2 imagery with detected flood polygons outlined, next to a generated intelligence brief](docs/demo.png)
+**[Open the live console](https://yash2484.github.io/Overwatch/)**, a browser-only export of the two areas below. Nothing to install.
+
+[![The Overwatch console showing the May 2024 Porto Alegre floods: a swipe comparison of before and after Sentinel-2 imagery with detected flood polygons outlined, next to a generated intelligence brief](docs/demo.png)](https://yash2484.github.io/Overwatch/)
 
 Built solo over seven weeks, on real Sentinel-2 imagery from the Earth Search catalog, scored against ground truth published by Copernicus and INPE. The detector is deterministic rules over spectral indices, and a language model writes the summary only after the numbers exist.
 
@@ -60,6 +62,8 @@ Both scores sit under a 2 km spatial prior built for watching a single port, whi
 
 ## Running it
 
+The [live console](https://yash2484.github.io/Overwatch/) is a frozen export: real detections and a real brief for one scene pair per area, served as static files with no backend behind them. Running it locally gives you the whole pipeline, so you can point it at a new place and new dates and watch it work.
+
 You'll need Docker Desktop with WSL2, Node, and npm. GDAL work happens inside Docker rather than native Windows Python.
 
 ```bash
@@ -88,6 +92,8 @@ To stop without losing the database:
 ```bash
 docker compose stop api redis postgis frontend worker beat
 ```
+
+To regenerate the published snapshot, run `node scripts/export-demo-snapshot.mjs` against a running API and commit `frontend/public/api/`. A push to `main` rebuilds and redeploys the site.
 
 ## Verification
 
