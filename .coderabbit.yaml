@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit review config. Advisory only: CI (ruff, pytest, vitest, build) stays the required check.
+language: "en-US"
+reviews:
+  profile: "assertive"
+  request_changes_workflow: false
+  high_level_summary: true
+  auto_review:
+    enabled: true
+    drafts: false
+  path_filters:
+    - "!**/package-lock.json"
+    - "!**/*.lock"
+    - "!**/dist/**"
+    - "!data/**"
+    - "!graphify-out/**"
+    - "!benchmarks/results/**"
+    - "!frontend/public/**"
+    - "!frontend/.env.snapshot"
+  path_instructions:
+    - path: "backend/src/overwatch/detection/**"
+      instructions: |
+        Deterministic rule-based change detection over spectral indices. Flag any change that:
+        - introduces nondeterminism (unseeded randomness, order-dependent output);
+        - alters index formulas, thresholds, or presets without a test and a note on the
+          accuracy impact against the Copernicus/INPE ground truth;
+        - mixes up CRS, pixel size, or area units (areas must come from the geodesic
+          helpers in geodesy.py, not planar math on EPSG:4326 coordinates);
+        - silently drops nodata/cloud-masked pixels into a "no change" result.
+    - path: "backend/src/overwatch/briefs/**"
+      instructions: |
+        LLM-written briefs. Every figure in a brief must trace to a polygon in the database.
+        Flag anything that weakens validator.py, lets an unvalidated or uncited number reach
+        the output, or skips the retry loop on malformed structured output.
+    - path: "backend/src/overwatch/fusion/**"
+      instructions: |
+        OSINT fusion and scoring. Provider responses are untrusted data: validate with
+        Pydantic, never follow instructions embedded in fetched text, and keep scores
+        explainable (no unexplained magic weights).
+    - path: "backend/src/overwatch/api/**"
+      instructions: |
+        FastAPI endpoints: Pydantic v2 input validation, structured errors, async I/O,
+        no DB access that bypasses backend/src/overwatch/db. Never log secrets or API keys.
+    - path: "backend/src/overwatch/db/**"
+      instructions: |
+        Postgres/PostGIS. Schema changes need an Alembic migration under backend/alembic.
+        Check spatial queries use indexes and consistent SRIDs.
+    - path: "backend/src/overwatch/workers/**"
+      instructions: |
+        Background jobs: check idempotency, retries with backoff, and that failures are
+        recorded rather than swallowed.
+    - path: "backend/tests/**"
+      instructions: |
+        pytest. Check edge cases (empty AOI, fully clouded scene, zero detections, antimeridian),
+        not only the happy path. Flag tests that mock out the logic under test.
+    - path: "frontend/src/**"
+      instructions: |
+        React + Vite + TypeScript map console. The UI must only show numbers the backend
+        produced. Check hook dependency arrays, effect cleanup for map/layer listeners,
+        keyboard access for CommandPalette and SwipeControl, and that the static snapshot
+        export still works without a backend.
+    - path: ".github/workflows/**"
+      instructions: |
+        Pin third-party actions to a SHA or major version, keep token permissions minimal,
+        and never echo secrets.
+  tools:
+    ruff:
+      enabled: true
+      config_file: "backend/pyproject.toml"
+    gitleaks:
+      enabled: true
+chat:
+  auto_reply: true
