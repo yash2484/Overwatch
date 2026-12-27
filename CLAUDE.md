@@ -11,3 +11,11 @@ The global `~/.claude/CLAUDE.md` applies. These rules make Overwatch's Git lifec
 - Never commit secrets, generated local evidence, exported session transcripts, or known-failing work. Stage explicit paths instead of `git add .`.
 - Before a PR, run the relevant backend tests and Ruff checks, frontend tests/build when affected, `git diff --check`, and a final code review.
 - Pushes, PR creation, and merges require explicit user approval. The user performs the final merge unless they explicitly delegate it.
+
+## Run and check
+
+- Start: `docker compose up -d postgis redis api`, then in `frontend/` run `npm run dev -- --port 5173 --strictPort`. Console at http://localhost:5173, health at http://localhost:8000/health.
+- Backend: `docker compose run --rm --no-deps api ruff check src tests`, the same with `ruff format --check src tests`, then `docker compose exec -T api pytest -q`.
+- Frontend, in `frontend/`: `npm run build`, then `npm run test -- --pool=forks --no-file-parallelism`. CI builds the frontend but does not run its tests, so run them here.
+- AgentProof also uses port 8000. Stop it first, or point the frontend elsewhere with `VITE_API_PROXY_TARGET`.
+- Before quoting a detector result, read the corrected figures in `CONTEXT.md`.
